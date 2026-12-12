@@ -8,6 +8,16 @@ workflow and pre-merge checklist, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ---
 
+## Two repositories
+
+- The canonical repository is `londonjs/london-js-slides`. The live deck (the Netlify site `london-js-slides`) builds from its `main`.
+- The staging fork is `mcleo-d/london-js-slides`. Automated contributors reach the fork only: they push branches and tags there and open pull requests there, against `main`.
+- A maintainer merges pull requests on the fork, with a merge commit, then carries the release across to the canonical repository with `make promote` (see Promotion below).
+- Nothing automatic changes the live deck. It changes only when the canonical `main` changes.
+- Community members still fork the canonical repository and open announcement pull requests there. After merging one, press "Sync fork" on the staging fork before the next promotion. If GitHub offers both "Update branch" and "Discard commits", choose "Update branch"; "Discard commits" throws away work on the fork that has not been promoted yet.
+
+---
+
 ## Tag convention
 
 One annotated tag per cache-bust build, plus a small set of named milestones:
@@ -41,14 +51,10 @@ no longer exists on `main`. Merge commits keep every tagged commit reachable
 from `main`'s history.
 
 ```bash
-gh pr merge <PR-number> --merge
+gh pr merge <PR-number> --merge --repo mcleo-d/london-js-slides
 ```
 
-This is narrower than the general automated-merge policy in
-[CONTRIBUTING.md](../CONTRIBUTING.md#merge-policy-for-automated-contributors):
-that policy's squash-merge default is for ordinary story and fix PRs, which
-carry no build tags. Release and go-live PRs follow the merge-commit rule
-above instead.
+Every pull request is merged by a maintainer; automated contributors never merge.
 
 ---
 
@@ -68,9 +74,37 @@ Run through this before merging a go-live PR to `main`:
 
 ---
 
+## Promotion
+
+After merging on the staging fork, the maintainer carries the release across
+to the canonical repository. Run it from a clone where `origin` is the staging
+fork and `upstream` is the canonical repository. Look first with
+`bash scripts/promote-to-upstream.sh --dry-run`, then run `make promote` (or
+`bash scripts/promote-to-upstream.sh`).
+
+It carries across:
+
+- `main`, fast-forward only.
+- `archive/*` branches the canonical repository does not have yet.
+- Tags the canonical repository does not have yet.
+
+It never forces, deletes or moves anything. An archive branch or tag is carried
+across only when its commit is already on the staging fork's `main`. One with
+commits that are not on `main` is reported and left for a maintainer to push by
+hand.
+
+Exit codes: 0 done or nothing to do, 1 usage or setup error, 2 the two `main`
+branches have diverged, 3 a push did not land.
+
+If it stops because `main` has diverged, nothing was pushed. Press "Sync fork" on the staging fork and choose "Update branch", never "Discard commits", then run it again.
+
+Automated contributors never run it.
+
+---
+
 ## After deploy
 
-Once Netlify has deployed the merge to `main`:
+Once the release has been promoted and Netlify has deployed the canonical main:
 
 1. Open the production root URL and confirm it lands on the new entry HTML
    (check the browser address bar after the redirect, not just the link you
@@ -108,6 +142,10 @@ git branch archive/<month>-<year> <event>-final
 git push origin archive/<month>-<year>
 ```
 
+For an automated contributor, `origin` is the staging fork. The push goes
+there and is verified there with `git ls-remote origin`; the branch reaches the
+canonical repository at the next promotion.
+
 See [docs/ADAPT-FOR-NEW-EVENT.md](ADAPT-FOR-NEW-EVENT.md) for the full
 archive procedure, including the `scripts/archive-event.sh` helper used
 before the next event's changes land.
@@ -130,6 +168,10 @@ the tag as separate numbered steps, each verified before moving to the next:
    ```bash
    git ls-remote --tags origin <tag>
    ```
+
+For an automated contributor, `origin` is the staging fork. Pushes and tags go
+there and are verified there with `git ls-remote origin`; they reach the
+canonical repository at the next promotion.
 
 Do not combine push and tag into one step and assume both succeeded because
 the command exited zero -- `git push` can succeed for the branch while a

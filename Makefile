@@ -1,4 +1,4 @@
-.PHONY: dev smoke pdf pdf-chrome render render-setup fix-quotes install-hooks
+.PHONY: dev smoke pdf pdf-chrome render render-setup fix-quotes install-hooks promote test-promote
 
 PW_VERSION := $(shell sed -n 's/.*"playwright": *"\([^"]*\)".*/\1/p' tools/render/package.json)
 $(if $(PW_VERSION),,$(error could not read the playwright version from tools/render/package.json))
@@ -34,3 +34,9 @@ fix-quotes:
 
 install-hooks:
 	bash scripts/install-hooks.sh
+
+promote:
+	bash scripts/promote-to-upstream.sh
+
+test-promote:
+	bash tests/run-promote-fixtures.sh

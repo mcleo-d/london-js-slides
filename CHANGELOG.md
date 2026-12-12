@@ -2,6 +2,12 @@
 
 Entries are keyed by event.
 
+## December 2026 - Repository move (2026-12-12)
+
+The repository moved to the londonjs organisation. mcleo-d/london-js-slides is now a staging fork.
+Added scripts/promote-to-upstream.sh with a fixture test (tests/run-promote-fixtures.sh).
+Release documents updated for the two-repository layout.
+
 ## November 2026 - Slack
 
 London.js at Slack deck (Monday 23 November 2026): 14 slides, play order set by the November entry file.

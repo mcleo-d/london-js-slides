@@ -112,7 +112,7 @@ Run this if you are working with the hook disabled or if you want to fix an exis
 
 ## Netlify Deploy Preview
 
-Every PR targeting `main` automatically gets a Netlify Deploy Preview. The URL is:
+Every PR targeting `main` on the canonical repository automatically gets a Netlify Deploy Preview. The URL is:
 
 ```
 https://deploy-preview-{PR-number}--london-js-slides.netlify.app
@@ -120,11 +120,13 @@ https://deploy-preview-{PR-number}--london-js-slides.netlify.app
 
 Use the deploy preview to verify slides render correctly in a live environment before requesting review.
 
+Pull requests on the staging fork are previewed by a separate Netlify preview site, never by the live site. If no preview appears, check the render locally (`make dev` or `make render`).
+
 ---
 
 ## Merge policy for automated contributors
 
-Automated agents (Claude Code, Cowork) merge PRs under the standing GL-58 policy grant after satisfying the Definition of Done for the relevant story. The merge must be squash-merge unless the story explicitly states otherwise. Human contributors follow the standard review process.
+Automated contributors never merge and never push to main. A maintainer merges every pull request by hand. Release and go-live pull requests use a merge commit (see [docs/RELEASE.md](docs/RELEASE.md)).
 
 ---
 

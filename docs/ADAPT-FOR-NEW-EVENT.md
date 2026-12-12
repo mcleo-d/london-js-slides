@@ -31,7 +31,7 @@ bash scripts/archive-event.sh july-2026
 
 The naming convention, observed from the repo's live branch list, is `archive/<month>-<year>` (lowercase, hyphenated); the script builds this from the slug you pass it. It refuses to run against a dirty working tree, and it is idempotent: if `archive/<slug>` already exists on origin it reports that and exits cleanly rather than erroring.
 
-After running it, verify the branch appears at `github.com/mcleo-d/london-js-slides/branches`.
+After running it, verify the branch appears on the staging fork at `github.com/mcleo-d/london-js-slides/branches`; it reaches `github.com/londonjs/london-js-slides/branches` at the next promotion.
 
 Timing: cut the archive branch from `main` **before** the new event's PR merges, so it captures the outgoing deck intact. The outgoing entry HTML is then deleted from `main` in the go-live PR (the one that flips `netlify.toml`), as was done for July 2026 (`archive/july-2026`).
 
@@ -213,23 +213,18 @@ Key points:
 
 ## Step 10 -- Open the PR
 
-Push your branch and open the PR targeting `main`:
+Push your branch and open the PR on the staging fork, targeting `main`:
 
 ```bash
 git add .
 git commit -m "feat(slides): rebuild [Month] [Year] deck for [host] (ST-XXX)"
 git push -u origin event/march-2027-acme-corp
-gh pr create --title "[ST-XXX] feat(slides): rebuild [Month] [Year] deck for [Host]" \
+gh pr create --repo mcleo-d/london-js-slides --base main \
+  --title "[ST-XXX] feat(slides): rebuild [Month] [Year] deck for [Host]" \
   --body "Adapts the deck for London.js [Month] [Year]..."
 ```
 
-The Netlify Deploy Preview URL will appear automatically on the PR:
-
-```
-https://deploy-preview-{PR-number}--london-js-slides.netlify.app
-```
-
-Use it to verify the live render before merging.
+The live Netlify site builds from the canonical repository only. A pull request on the staging fork is previewed by a separate Netlify preview site, and its preview address appears on the pull request. If no preview appears, check the render locally with `make dev` or `make render` before asking for a merge.
 
 ---
 
@@ -242,4 +237,4 @@ Use it to verify the live render before merging.
 | Entry point HTML | New `London JS - [Month] [Year].html` (copied from previous) |
 | Cache-bust integers | `<script src="slides.jsx?v=N">` inside the new HTML |
 | Root redirect | `netlify.toml` |
-| Archive of outgoing event | Git branch `archive/<month>-<year>` pushed to origin |
+| Archive of outgoing event | Git branch `archive/<month>-<year>` pushed to origin (the staging fork), carried to the canonical repository at promotion |
