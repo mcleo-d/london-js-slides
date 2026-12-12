@@ -14,7 +14,7 @@ workflow and pre-merge checklist, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 - The staging fork is `mcleo-d/london-js-slides`. Automated contributors reach the fork only: they push branches and tags there and open pull requests there, against `main`.
 - A maintainer merges pull requests on the fork, with a merge commit, then carries the release across to the canonical repository with `make promote` (see Promotion below).
 - Nothing automatic changes the live deck. It changes only when the canonical `main` changes.
-- Community members still fork the canonical repository and open announcement pull requests there. After merging one, press "Sync fork" on the staging fork before the next promotion.
+- Community members still fork the canonical repository and open announcement pull requests there. After merging one, press "Sync fork" on the staging fork before the next promotion. If GitHub offers both "Update branch" and "Discard commits", choose "Update branch"; "Discard commits" throws away work on the fork that has not been promoted yet.
 
 ---
 
@@ -96,8 +96,7 @@ hand.
 Exit codes: 0 done or nothing to do, 1 usage or setup error, 2 the two `main`
 branches have diverged, 3 a push did not land.
 
-If it stops because `main` has diverged, nothing was pushed. Press "Sync fork"
-on the staging fork, then run it again.
+If it stops because `main` has diverged, nothing was pushed. Press "Sync fork" on the staging fork and choose "Update branch", never "Discard commits", then run it again.
 
 Automated contributors never run it.
 
