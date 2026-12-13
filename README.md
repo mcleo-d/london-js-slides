@@ -1,6 +1,6 @@
 # London.js Slide Deck
 
-Browser-based presentation deck for the [London.js](https://www.meetup.com/london-javascript-community/) monthly meetup. No build step; the deck runs entirely in the browser via Babel standalone and React from CDN.
+Browser-based presentation deck for the [London.js](https://www.meetup.com/london-js/) monthly meetup. No build step; the deck runs entirely in the browser via Babel standalone and React from CDN.
 
 **Current event:** London.js at Slack, Monday 23 November 2026, hosted and sponsored by [Slack](https://slack.com/), at Salesforce Tower, 110 Bishopsgate. Entry file: `London JS - November 2026.html`. Content pack: `docs/events/2026-11-slack/content-pack.md`. Live at [https://london-js-slides.netlify.app](https://london-js-slides.netlify.app).
 
