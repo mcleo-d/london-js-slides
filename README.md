@@ -150,7 +150,7 @@ Use the deploy preview to verify slides render correctly before requesting revie
 
 Merging to `main` auto-deploys to [https://london-js-slides.netlify.app](https://london-js-slides.netlify.app). The root URL redirects to the current entry HTML file. No build step; Netlify serves the repo root as-is.
 
-For tag convention, merge method, the production-wiring checklist, rollback, and archiving, see [docs/RELEASE.md](docs/RELEASE.md).
+For event ids and tags, merge method, the production-wiring checklist, rollback, and archiving, see [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Organisers
 
