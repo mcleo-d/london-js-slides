@@ -18,26 +18,47 @@ workflow and pre-merge checklist, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ---
 
-## Tag convention
+## Event ids and tags
 
-One annotated tag per cache-bust build, plus a small set of named milestones:
+Every event has one id: year, month and host, in lower case, written `YYYY-MM-host` (for example `2026-11-slack`). The same id names the event's tags, its archive branch, its working branch and, when it has one, its folder under `docs/events/`.
 
-| Tag | Meaning |
-|---|---|
-| `<event>-vNNN` | One per cache-bust build, where `NNN` matches the `?v=` integer bumped in the entry HTML |
-| `<event>-rcN` | Release candidate, incrementing from `rc1` |
-| `<event>-live` | The build that went live at the event |
-| `<event>-final` | The build state at the end of the event, before archiving |
-| `<event>-base` | The starting point before any changes for that event |
+Each event has three annotated tags. Once pushed, a tag is never moved or deleted.
 
-`<event>` is the same slug used for the archive branch, for example `nov2026`
-or `july2026`.
+| Tag | Points at | When it is made |
+|---|---|---|
+| `<event-id>-base` | `main` before the first change for the event | When work on the event starts |
+| `<event-id>-live` | The commit the room saw on the night | The day after the event |
+| `<event-id>-final` | The close-out commit, after any tidy-up that follows the event | At close-out; the archive branch is cut from it |
+
+A release candidate tag, `<event-id>-rcN`, is optional. Make one only when a maintainer signs off a candidate. Do not tag every cache-bust build: the build number is the `?v=` integer in the entry file at every commit.
 
 Create an annotated tag (not a lightweight one) so it carries a message:
 
 ```bash
-git tag -a nov2026-v126 -m "Cache-bust v=126: fix lineup slide spacing"
+git tag -a 2026-11-slack-live -m "London.js at Slack, 23 Nov 2026: deck as presented (build v=126)" <commit>
 ```
+
+To see or present an event exactly as it was shown:
+
+```bash
+git checkout 2026-11-slack-live
+make dev
+```
+
+### Event index
+
+Add a row when an event's `-live` tag is made.
+
+| Event id | Event | Build shown | Older names for the same event |
+|---|---|---|---|
+| `2026-04-motorway` | London.js at Motorway, 30 April 2026 | v=65 | Branch `archive/april-2026` |
+| `2026-07-incident-io` | London.js at incident.io, 30 July 2026 | v=75 | Branch `archive/july-2026`; tag `july-2026`, which is a docs commit from 8 August and neither the deck as presented nor the close-out |
+| `2026-10-veed` | London.js at VEED.IO, 28 October 2026 | v=82 | Branch `archive/october-2026` |
+| `2026-11-slack` | London.js at Slack, 23 November 2026 | v=126 | Tags `nov2026-base`, `nov2026-vNNN`, `nov2026-rcN`, `nov2026-live`, `nov2026-live2`, `nov2026-final` |
+
+Tags and branches made before December 2026 use the older names in the last column. They stay as they are. Two things to know about them: `nov2026-live` is build 124 from 20 November, three days before the event, so use `2026-11-slack-live` for the deck as presented; and the three older archive branches were cut from `main` some time after each event, so use the `-live` tag for the deck as presented and the branch for the close-out state.
+
+The `-live` tags for the four 2026 events were added in December 2026. Each is the last commit on `main` before the event that changed the deck.
 
 ---
 
@@ -67,7 +88,7 @@ Run through this before merging a go-live PR to `main`:
       host, sponsor, talks).
 - [ ] `CHANGELOG.md` has an entry for the current event.
 - [ ] The previous entry HTML file is removed from `main` (it stays available
-      on its `archive/<month>-<year>` branch).
+      on its `archive/<event-id>` branch).
 - [ ] Brand-asset licence notes in `README.md` are current for the assets
       actually in `assets/`.
 - [ ] No PII or secrets in any changed file.
@@ -127,7 +148,7 @@ Three options, in order of how much state they touch:
   good tag and serve it locally as a fallback while the live site is fixed:
 
   ```bash
-  git checkout nov2026-live
+  git checkout 2026-11-slack-live
   make dev
   ```
 
@@ -135,12 +156,13 @@ Three options, in order of how much state they touch:
 
 ## Archive
 
-After an event ends, create the archive branch from its `-final` tag:
+After an event's `-final` tag is on the staging fork, cut the archive branch from it:
 
 ```bash
-git branch archive/<month>-<year> <event>-final
-git push origin archive/<month>-<year>
+bash scripts/archive-event.sh <event-id>
 ```
+
+The script makes `archive/<event-id>` at the tag's commit. It refuses an id that is not `YYYY-MM-host`, a tag that is missing, lightweight or not part of `main`, and a branch that already exists at another commit.
 
 For an automated contributor, `origin` is the staging fork. The push goes
 there and is verified there with `git ls-remote origin`; the branch reaches the

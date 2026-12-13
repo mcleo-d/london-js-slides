@@ -10,7 +10,7 @@ Just want to add an announcement slide for an event? See [Add an announcement sl
 
 | Work type | Convention | Example |
 |---|---|---|
-| New event deck | `event/<month>-<year>-<host-slug>` | `event/march-2027-acme-corp` |
+| New event deck | `event/<event-id>` | `event/2027-03-acme-corp` |
 | Story / feature | `st<N>/<short-slug>` | `st383/contributor-docs` |
 | Hotfix | `fix/<short-slug>` | `fix/broken-logo-path` |
 
@@ -147,7 +147,8 @@ Automated contributors never merge and never push to main. A maintainer merges e
 | `tools/render/render-check.mjs` | Headless render check and PDF export (`make render` / `make pdf`), see `tools/render/README.md` |
 | `scripts/export-pdf.sh` | Chrome-headless PDF export, now `make pdf-chrome` |
 | `scripts/smoke-check.sh` | Smoke test: verifies the entry HTML loads without errors. Reads `PORT` (default `8766`); reuses an already-running deck on that port instead of starting or stopping one |
-| `scripts/archive-event.sh` | Cuts and pushes the `archive/<event-slug>` branch for the outgoing event |
+| `scripts/archive-event.sh` | Cuts and pushes the `archive/<event-id>` branch from the event's `-final` tag |
+| `tests/run-archive-fixtures.sh` | Tests `scripts/archive-event.sh` against throwaway repositories |
 | `docs/` | Additional technical documentation |
 
 See `README.md` for deployment, navigation shortcuts, and the organiser list.

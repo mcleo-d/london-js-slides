@@ -21,29 +21,32 @@ Gather the following from the event organisers before touching any files:
 
 ## Step 1 -- Archive the outgoing event
 
-The archive is created **before** making any changes to `main`. This preserves the live state of the previous event at a permanent reference point.
+The archive is made **before** any change to `main` for the new event. It needs the outgoing event's two tags first (see [docs/RELEASE.md](RELEASE.md), Event ids and tags):
 
-Identify the outgoing event month and year (for example `july-2026`). Run `scripts/archive-event.sh` with that slug to cut and push the archive branch from `origin/main`:
+1. `<event-id>-live` on the commit the room saw, if it is not there yet.
+2. `<event-id>-final` on the close-out commit, normally the tip of `main` before the new event's work starts.
+
+Push both tags to the staging fork and confirm each with `git ls-remote --tags origin <tag>`. Then cut the archive branch from the `-final` tag:
 
 ```bash
-bash scripts/archive-event.sh july-2026
+bash scripts/archive-event.sh 2026-11-slack
 ```
 
-The naming convention, observed from the repo's live branch list, is `archive/<month>-<year>` (lowercase, hyphenated); the script builds this from the slug you pass it. It refuses to run against a dirty working tree, and it is idempotent: if `archive/<slug>` already exists on origin it reports that and exits cleanly rather than erroring.
+The branch is named `archive/<event-id>`. The script checks nothing out, so the working tree does not matter, and running it twice is safe: if the branch is already there at the tag's commit it says so and exits cleanly.
 
 After running it, verify the branch appears on the staging fork at `github.com/mcleo-d/london-js-slides/branches`; it reaches `github.com/londonjs/london-js-slides/branches` at the next promotion.
 
-Timing: cut the archive branch from `main` **before** the new event's PR merges, so it captures the outgoing deck intact. The outgoing entry HTML is then deleted from `main` in the go-live PR (the one that flips `netlify.toml`), as was done for July 2026 (`archive/july-2026`).
+The outgoing entry HTML is then deleted from `main` in the go-live PR (the one that flips `netlify.toml`). Add the event to the Event index in `docs/RELEASE.md`. Then tag `<new-event-id>-base` on `main` before the first change for the new event.
 
 ---
 
 ## Step 2 -- Create a working branch
 
 ```bash
-git checkout -b event/march-2027-acme-corp
+git checkout -b event/2027-03-acme-corp
 ```
 
-Use the format `event/<month>-<year>-<host-slug>` as described in `CONTRIBUTING.md`.
+Use the format `event/<event-id>` as described in `CONTRIBUTING.md`.
 
 ---
 
@@ -218,7 +221,7 @@ Push your branch and open the PR on the staging fork, targeting `main`:
 ```bash
 git add .
 git commit -m "feat(slides): rebuild [Month] [Year] deck for [host] (ST-XXX)"
-git push -u origin event/march-2027-acme-corp
+git push -u origin event/2027-03-acme-corp
 gh pr create --repo mcleo-d/london-js-slides --base main \
   --title "[ST-XXX] feat(slides): rebuild [Month] [Year] deck for [Host]" \
   --body "Adapts the deck for London.js [Month] [Year]..."
@@ -237,4 +240,4 @@ The live Netlify site builds from the canonical repository only. A pull request 
 | Entry point HTML | New `London JS - [Month] [Year].html` (copied from previous) |
 | Cache-bust integers | `<script src="slides.jsx?v=N">` inside the new HTML |
 | Root redirect | `netlify.toml` |
-| Archive of outgoing event | Git branch `archive/<month>-<year>` pushed to origin (the staging fork), carried to the canonical repository at promotion |
+| Archive of outgoing event | Tags `<event-id>-live` and `<event-id>-final`, then git branch `archive/<event-id>` cut from the `-final` tag, pushed to origin (the staging fork), carried to the canonical repository at promotion |

@@ -1,4 +1,4 @@
-.PHONY: dev smoke pdf pdf-chrome render render-setup fix-quotes install-hooks promote test-promote
+.PHONY: dev smoke pdf pdf-chrome render render-setup fix-quotes install-hooks promote test-promote test-archive
 
 PW_VERSION := $(shell sed -n 's/.*"playwright": *"\([^"]*\)".*/\1/p' tools/render/package.json)
 $(if $(PW_VERSION),,$(error could not read the playwright version from tools/render/package.json))
@@ -40,3 +40,6 @@ promote:
 
 test-promote:
 	bash tests/run-promote-fixtures.sh
+
+test-archive:
+	bash tests/run-archive-fixtures.sh

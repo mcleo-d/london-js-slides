@@ -2,6 +2,13 @@
 
 Entries are keyed by event.
 
+## December 2026 - Event ids and tags (2026-12-13)
+
+One event id for tags, archive branches and docs folders: YYYY-MM-host, for example 2026-11-slack.
+Each 2026 event now has a -live tag (the deck as presented) and a -final tag (close-out). Older tags and branches stay as they are.
+scripts/archive-event.sh now cuts the archive branch from the event's -final tag, with a fixture test (tests/run-archive-fixtures.sh).
+Per-build tags are retired; docs/RELEASE.md has the convention and an event index.
+
 ## December 2026 - Repository move (2026-12-12)
 
 The repository moved to the londonjs organisation. mcleo-d/london-js-slides is now a staging fork.

@@ -4,7 +4,7 @@ Browser-based presentation deck for the [London.js](https://www.meetup.com/londo
 
 **Current event:** London.js at Slack, Monday 23 November 2026, hosted and sponsored by [Slack](https://slack.com/), at Salesforce Tower, 110 Bishopsgate. Entry file: `London JS - November 2026.html`. Content pack: `docs/events/2026-11-slack/content-pack.md`. Live at [https://london-js-slides.netlify.app](https://london-js-slides.netlify.app).
 
-Past events are preserved on archive branches (`archive/april-2026`, `archive/july-2026`, `archive/october-2026`).
+Every event has an id such as `2026-11-slack`, with tags `<event-id>-live` (the deck as presented) and `<event-id>-final` (the close-out state) and an archive branch. The list of events, and the older names some of them still carry, is in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Add an announcement slide
 
